@@ -7,25 +7,32 @@ A centralized hub server that provides a unified HTTP API for all MCP (Model Con
 ```
 mcp-hub/
 ├── README.md                    # This file
-├── DEPLOYMENT_GUIDE.md          # Comprehensive deployment guide
 ├── requirements.txt             # Python dependencies
+├── setup.py                     # Package setup
+├── Makefile                     # Development tasks
 ├── env.example                  # Environment variables template
-├── mcp_hub_server.py           # Main hub server implementation
-├── mcp_manager.py              # MCP server management
-├── mcp_cli.py                  # Command-line interface
-├── tool_adapter.py             # Unified tool interface
-├── run_hub.py                  # Hub server runner
-├── deployment/                 # Deployment configurations
+├── src/                         # Source code
+│   └── mcp_hub/                # Main package
+│       ├── __init__.py         # Package initialization
+│       ├── mcp_hub_server.py   # FastAPI server implementation
+│       ├── mcp_manager.py      # MCP server management
+│       ├── mcp_cli.py          # Command-line interface
+│       └── tool_adapter.py     # Unified tool interface
+├── scripts/                     # Executable scripts
+│   ├── run_hub.py              # Main server runner
+│   └── start.sh                # Quick startup script
+├── tests/                       # Test files
+│   ├── test_mcp_hub.py         # Test suite
+│   └── mcp_hub_client.py       # Example client
+├── docs/                        # Documentation
+│   └── DEPLOYMENT_GUIDE.md     # Detailed deployment guide
+├── deployment/                  # Deployment configurations
 │   ├── Dockerfile              # Production Docker container
 │   ├── docker-compose.yml      # Local deployment with monitoring
 │   ├── railway.json            # Railway cloud deployment
 │   ├── render.yaml             # Render cloud deployment
-│   ├── deploy.sh               # Automated deployment script
-│   └── DEPLOYMENT_QUICKSTART.md # Quick deployment guide
-├── examples/                   # Example clients and tests
-│   ├── mcp_hub_client.py       # Example client implementation
-│   └── test_mcp_hub.py         # Test scripts
-└── configs/                    # Configuration files (future use)
+│   └── deploy.sh               # Automated deployment script
+└── configs/                     # Configuration files (future use)
 ```
 
 ## 🚀 Quick Start
@@ -44,33 +51,44 @@ git clone <your-repo-url>
 cd mcp-hub
 ```
 
-2. **Install dependencies:**
+2. **Setup environment:**
 ```bash
+# Install dependencies and setup environment
+make setup
+
+# Or manually:
 pip install -r requirements.txt
-```
-
-3. **Setup environment variables:**
-```bash
+pip install -e .
 cp env.example .env
-# Edit .env with your actual API keys
+# Edit .env with your API keys
 ```
 
-4. **Start hub server:**
+3. **Start development server:**
 ```bash
-python run_hub.py --dev --add-all-servers
+# Using Makefile
+make dev
+
+# Or using the startup script
+./scripts/start.sh
+
+# Or manually
+python scripts/run_hub.py --dev --add-all-servers
 ```
 
-### Local Docker Deployment
+### Docker Deployment
 
 ```bash
-# From project root
+# Local Docker deployment
+make deploy-local
+
+# Or manually
 ./deployment/deploy.sh local
 ```
 
 ### Cloud Deployment
 
 ```bash
-# Railway (easiest)
+# Railway (recommended)
 ./deployment/deploy.sh railway
 
 # Render
@@ -79,24 +97,24 @@ python run_hub.py --dev --add-all-servers
 
 ## 🔧 Core Components
 
-### `mcp_hub_server.py`
+### `src/mcp_hub/mcp_hub_server.py`
 - FastAPI-based HTTP server
 - Unified API for all MCP tools
 - Auto-generated documentation
 - Health checks and monitoring
 
-### `mcp_manager.py`
+### `src/mcp_hub/mcp_manager.py`
 - Manages MCP server connections
 - Handles different transport protocols (stdio, HTTP, SSE)
 - Server lifecycle management
 - Tool discovery
 
-### `tool_adapter.py`
+### `src/mcp_hub/tool_adapter.py`
 - Unified interface for all MCP protocols
 - Transparent tool calling
 - Protocol abstraction layer
 
-### `mcp_cli.py`
+### `src/mcp_hub/mcp_cli.py`
 - Interactive command-line interface
 - Server management commands
 - Tool testing and debugging
@@ -145,13 +163,13 @@ asyncio.run(use_mcp_hub())
 
 ```bash
 # Start hub server
-python run_hub.py --add-all-servers
+python scripts/run_hub.py --add-all-servers
 
 # Test with client
-python examples/mcp_hub_client.py --demo
+python tests/mcp_hub_client.py --demo
 
 # Run tests
-python examples/test_mcp_hub.py --offline
+python -m pytest tests/ --offline
 ```
 
 ## 🔒 Security
@@ -174,7 +192,7 @@ python examples/test_mcp_hub.py --offline
 
 ### Local
 ```bash
-./deployment/deploy.sh local
+make deploy-local
 ```
 
 ### Railway (Recommended)
@@ -188,35 +206,46 @@ python examples/test_mcp_hub.py --offline
 ```
 
 ### Custom
-See `deployment/DEPLOYMENT_GUIDE.md` for detailed instructions.
+See `docs/DEPLOYMENT_GUIDE.md` for detailed instructions.
 
 ## 🔄 Development
 
+### Available Commands
+
+```bash
+make help          # Show all available commands
+make setup         # Initial setup
+make dev           # Start development server
+make test          # Run offline tests
+make test-online   # Run online tests
+make clean         # Clean up cache files
+make deploy-local  # Deploy locally with Docker
+```
+
 ### Adding New MCP Servers
 
-1. Add server configuration to `mcp_manager.py`
-2. Add API endpoints to `mcp_hub_server.py`
+1. Add server configuration to `src/mcp_hub/mcp_manager.py`
+2. Add API endpoints to `src/mcp_hub/mcp_hub_server.py`
 3. Update deployment configurations if needed
 
 ### Testing
 
 ```bash
 # Run offline tests
-python examples/test_mcp_hub.py --offline
+make test
 
 # Run online tests (requires running server)
-python examples/test_mcp_hub.py
+make test-online
 
 # Test client
-python examples/mcp_hub_client.py --demo
+python tests/mcp_hub_client.py --demo
 ```
 
 ## 📚 Documentation
 
 - **API Docs**: Available at `/docs` when server is running
-- **Deployment Guide**: `deployment/DEPLOYMENT_GUIDE.md`
-- **Quick Start**: `deployment/DEPLOYMENT_QUICKSTART.md`
-- **Examples**: `examples/` directory
+- **Deployment Guide**: `docs/DEPLOYMENT_GUIDE.md`
+- **Examples**: `tests/` directory
 
 ## 🤝 Contributing
 
